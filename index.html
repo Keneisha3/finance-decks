@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinancePrompt Lab</title>
+<style>
+:root{
+  --bg:#ffffff;
+  --text:#1a1a1a;
+  --muted:#6b7280;
+  --border:#e5e7eb;
+  --accent:#2563eb;
+  --accent-light:#eff6ff;
+  --purple:#7c3aed;
+  --purple-light:#f3e8ff;
+  --blue:#2563eb;
+  --blue-light:#dbeafe;
+  --card-bg:#fafafa;
+  --mono: "SF Mono", "Roboto Mono", Consolas, "Courier New", monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+
+body{
+  font-family:var(--sans);
+  color:var(--text);
+  background:var(--bg);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+
+a{color:var(--accent);text-decoration:none;}
+a:hover{text-decoration:underline;}
+
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px;}
+
+header.top{
+  border-bottom:1px solid var(--border);
+  padding:28px 0 20px;
+}
+
+.top-row{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+}
+
+.brand h1{
+  font-size:24px;
+  font-weight:700;
+  letter-spacing:-0.01em;
+}
+
+.brand p.subtitle{
+  margin-top:6px;
+  color:var(--muted);
+  font-size:14px;
+  max-width:520px;
+}
+
+.badge-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:12px;
+  color:var(--muted);
+  border:1px solid var(--border);
+  border-radius:999px;
+  padding:5px 12px;
+  background:var(--card-bg);
+}
+
+.gh-link{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:32px;
+  height:32px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  color:var(--text);
+}
+
+.gh-link:hover{
+  background:var(--card-bg);
+  text-decoration:none;
+}
+
+.gh-link svg{width:18px;height:18px;}
+
+.audience-toggle{
+  display:flex;
+  gap:8px;
+  margin:20px 0 0;
+}
+
+.audience-btn{
+  font-family:inherit;
+  font-size:14px;
+  font-weight:600;
+  padding:9px 20px;
+  border-radius:8px;
+  border:1px solid var(--border);
+  background:var(--bg);
+  color:var(--muted);
+  cursor:pointer;
+  transition:all .12s ease;
+}
+
+.audience-btn:hover{
+  border-color:var(--accent);
+  color:var(--text);
+}
+
+.audience-btn.active{
+  background:var(--text);
+  border-color:var(--text);
+  color:#fff;
+}
+
+.domain-tabs{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  padding:18px 0;
+  border-bottom:1px solid var(--border);
+}
+
+.domain-tab{
+  font-family:inherit;
+  font-size:13px;
+  font-weight:500;
+  padding:8px 14px;
+  border-radius:6px;
+  border:1px solid transparent;
+  background:transparent;
+  color:var(--muted);
+  cursor:pointer;
+  transition:all .12s ease;
+  white-space:nowrap;
+}
+
+.domain-tab:hover{
+  background:var(--card-bg);
+  color:var(--text);
+}
+
+.domain-tab.active{
+  background:var(--accent-light);
+  color:var(--accent);
+  border-color:var(--blue-light);
+  font-weight:600;
+}
+
+main.layout{
+  display:grid;
+  grid-template-columns:1fr 380px;
+  gap:24px;
+  padding:24px 0 60px;
+  align-items:flex-start;
+}
+
+.cards-col{
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  min-width:0;
+}
+
+.card{
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:18px 20px;
+  background:var(--bg);
+  cursor:pointer;
+  transition:border-color .12s ease, box-shadow .12s ease;
+}
+
+.card:hover{
+  border-color:var(--accent);
+  box-shadow:0 1px 8px rgba(37,99,235,0.08);
+}
+
+.card.selected{
+  border-color:var(--accent);
+  box-shadow:0 1px 8px rgba(37,99,235,0.12);
+}
+
+.card-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:10px;
+}
+
+.card-head h3{
+  font-size:15px;
+  font-weight:600;
+}
+
+.copy-btn{
+  font-family:inherit;
+  font-size:12px;
+  font-weight:600;
+  padding:6px 12px;
+  border-radius:6px;
+  border:1px solid var(--border);
+  background:var(--bg);
+  color:var(--text);
+  cursor:pointer;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+
+.copy-btn:hover{
+  border-color:var(--accent);
+  color:var(--accent);
+}
+
+.copy-btn.copied{
+  border-color:#16a34a;
+  color:#16a34a;
+}
+
+.prompt-text{
+  font-family:var(--mono);
+  font-size:12.5px;
+  line-height:1.7;
+  color:#374151;
+  background:var(--card-bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:14px;
+  white-space:pre-wrap;
+  word-break:break-word;
+}
+
+.var-chip{
+  display:inline-block;
+  font-family:var(--mono);
+  font-size:11.5px;
+  font-weight:600;
+  padding:1px 6px;
+  border-radius:4px;
+  margin:0 1px;
+}
+
+.var-chip.purple{
+  background:var(--purple-light);
+  color:var(--purple);
+}
+
+.var-chip.blue{
+  background:var(--blue-light);
+  color:var(--blue);
+}
+
+.tech-tags{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+
+.tech-tag{
+  font-size:11px;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.03em;
+  padding:4px 9px;
+  border-radius:5px;
+  background:#f3f4f6;
+  color:#4b5563;
+  border:1px solid var(--border);
+}
+
+.side-col{
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  position:sticky;
+  top:24px;
+}
+
+.side-panel{
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:18px 20px;
+  background:var(--bg);
+}
+
+.side-panel h2{
+  font-size:14px;
+  font-weight:700;
+  margin-bottom:4px;
+}
+
+.side-panel .side-sub{
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:14px;
+}
+
+.placeholder-note{
+  font-size:13px;
+  color:var(--muted);
+  padding:30px 0;
+  text-align:center;
+}
+
+.field-group{
+  margin-bottom:12px;
+}
+
+.field-group label{
+  display:block;
+  font-family:var(--mono);
+  font-size:11px;
+  font-weight:700;
+  margin-bottom:5px;
+}
+
+.field-group label.purple{color:var(--purple);}
+.field-group label.blue{color:var(--blue);}
+
+.field-group input{
+  width:100%;
+  font-family:var(--sans);
+  font-size:13px;
+  padding:8px 10px;
+  border:1px solid var(--border);
+  border-radius:6px;
+  background:var(--bg);
+  color:var(--text);
+}
+
+.field-group input:focus{
+  outline:none;
+  border-color:var(--accent);
+}
+
+.preview-box{
+  font-family:var(--mono);
+  font-size:12px;
+  line-height:1.7;
+  background:var(--card-bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:12px;
+  white-space:pre-wrap;
+  word-break:break-word;
+  margin:14px 0;
+  max-height:280px;
+  overflow-y:auto;
+}
+
+.fill-mark{
+  background:#dcfce7;
+  color:#166534;
+  border-radius:3px;
+  padding:0 2px;
+}
+
+.full-copy-btn{
+  width:100%;
+  font-family:inherit;
+  font-size:13px;
+  font-weight:700;
+  padding:10px;
+  border-radius:8px;
+  border:1px solid var(--text);
+  background:var(--text);
+  color:#fff;
+  cursor:pointer;
+}
+
+.full-copy-btn:hover{opacity:.85;}
+
+.full-copy-btn.copied{
+  background:#16a34a;
+  border-color:#16a34a;
+}
+
+.quality-item{
+  border-top:1px solid var(--border);
+  padding:10px 0;
+}
+
+.quality-item:first-of-type{border-top:none;padding-top:0;}
+
+.quality-item .qname{
+  font-size:12px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.03em;
+  color:var(--text);
+  margin-bottom:4px;
+}
+
+.quality-item .qdesc{
+  font-size:12.5px;
+  color:var(--muted);
+}
+
+footer.bottom{
+  border-top:1px solid var(--border);
+  padding:24px 0 40px;
+  text-align:center;
+  font-size:13px;
+  color:var(--muted);
+}
+
+footer.bottom a{font-weight:600;}
+
+@media (max-width:880px){
+  main.layout{
+    grid-template-columns:1fr;
+  }
+  .side-col{
+    position:static;
+  }
+  .top-row{
+    flex-direction:column;
+  }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="top-row">
+      <div class="brand">
+        <h1>FinancePrompt Lab</h1>
+        <p class="subtitle">Structured AI prompts for finance professionals and advanced traders</p>
+      </div>
+      <div class="badge-row">
+        <span class="badge">Open source · Built by Kenny Baid</span>
+        <a class="gh-link" href="https://github.com/Keneisha3" target="_blank" rel="noopener" aria-label="GitHub">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        </a>
+      </div>
+    </div>
+    <div class="audience-toggle">
+      <button class="audience-btn active" data-audience="professional">Professional</button>
+      <button class="audience-btn" data-audience="trader">Trader</button>
+    </div>
+  </header>
+
+  <nav class="domain-tabs" id="domainTabs"></nav>
+
+  <main class="layout">
+    <div class="cards-col" id="cardsCol"></div>
+    <div class="side-col">
+      <div class="side-panel" id="fillPanel">
+        <h2>Fill in variables</h2>
+        <p class="side-sub">Select a template to customize it</p>
+        <div class="placeholder-note">No template selected yet</div>
+      </div>
+      <div class="side-panel" id="qualityPanel">
+        <h2>Prompt quality</h2>
+        <p class="side-sub">Why this prompt is structured this way</p>
+        <div class="placeholder-note">Select a template to see its technique breakdown</div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bottom">
+    <p>Built with curiosity at the intersection of AI and finance — <a href="https://github.com/Keneisha3" target="_blank" rel="noopener">github.com/Keneisha3</a></p>
+  </footer>
+</div>
+
+<script>
+const TECHNIQUE_INFO = {
+  "chain of thought": "Breaks the analysis into sequential reasoning steps so the conclusion is traceable rather than asserted outright.",
+  "role prompting": "Anchors the model to the expertise, vocabulary, and risk posture of the right persona for this task.",
+  "structured output": "Forces a consistent, scannable section-by-section format so results can be compared across runs."
+};
+
+const DATA = {
+  professional: {
+    domains: ["Valuation", "Risk & Compliance", "Earnings Analysis", "Portfolio Review", "Macro Research", "Investment Memo"],
+    templates: {
+      "Valuation": [
+        {
+          title: "DCF Model Critique",
+          techniques: ["role prompting", "chain of thought", "structured output"],
+          prompt: "You are a senior equity research analyst reviewing a discounted cash flow model for [COMPANY_NAME] in the [INDUSTRY] sector. The model assumes a revenue CAGR of [REVENUE_CAGR], an EBITDA margin of [EBITDA_MARGIN], a WACC of [WACC], and a terminal growth rate of [TERMINAL_GROWTH_RATE].\n\nWalk through each assumption step by step, flag any that look inconsistent with industry norms or with each other, and explain how sensitive the valuation is to each one.\n\nThen provide a structured critique with sections for Revenue Assumptions, Margin Assumptions, Discount Rate, Terminal Value, and Overall Verdict."
+        },
+        {
+          title: "Comparable Company Analysis",
+          techniques: ["role prompting", "chain of thought", "structured output"],
+          prompt: "Act as an investment banking associate building a comparable company analysis for [COMPANY_NAME] in the [SECTOR] sector using [NUM_COMPS] comparable companies. The analysis should apply a [PREMIUM_DISCOUNT] valuation adjustment, justified by the following rationale: [RATIONALE].\n\nFirst, reason through which multiples (EV/EBITDA, EV/Revenue, P/E) are most relevant for this sector and why.\n\nThen output a structured table comparing the target to the peer set, followed by a recommended valuation range with the premium or discount applied."
+        },
+        {
+          title: "LBO Quick Screen",
+          techniques: ["role prompting", "chain of thought", "structured output"],
+          prompt: "You are a private equity associate running a quick LBO screen on [COMPANY_NAME] at an entry EBITDA multiple of [ENTRY_EBITDA_MULTIPLE]x, financed with the following debt structure: [DEBT_STRUCTURE], over an exit horizon of [EXIT_HORIZON].\n\nStep through the logic: entry valuation, sources and uses, debt paydown over the holding period, and exit valuation at the same or adjusted multiple.\n\nThen produce a structured summary covering Entry Metrics, Debt Schedule Assumptions, Projected Exit, and Estimated IRR/MOIC range, flagging any assumptions that would need real data to firm up."
+        }
+      ],
+      "Risk & Compliance": [
+        {
+          title: "Regulatory Risk Scan",
+          techniques: ["role prompting", "chain of thought", "structured output"],
+          prompt: "Act as a compliance officer assessing regulatory risk for a transaction under review by [REGULATOR] within the [REGULATION_FRAMEWORK] framework. Transaction details: [TRANSACTION_DETAILS].\n\nWork through this in steps: first identify which provisions of the framework are most likely to apply, then assess the transaction against each one, then flag any red flags or gray areas that would warrant legal review.\n\nPresent your findings in a structured format with sections for Applicable Provisions, Risk Assessment, Red Flags, and Recommended Next Steps."
+        },
+        {
+          title: "Counterparty Credit Assessment",
+          techniques: ["role prompting", "chain of thought", "structured output"],
+          prompt: "You are a credit risk analyst evaluating exposure to [COUNTERPARTY_NAME], a [SECTOR] sector counterparty with a current credit rating of [CREDIT_RATING] and total exposure of [EXPOSURE_AMOUNT].\n\nReason through the counterparty's likely financial position given its rating and sector, consider what could cause a downgrade, and assess how concentrated this exposure is relative to typical risk limits.\n\nThen return a structured risk memo with sections for Counterparty Overview, Exposure Analysis, Downgrade Scenarios, and Recommended Mitigants."
+        }
+      ],
+      "Earnings Analysis": [
+        {
+          title: "Earnings Call Sentiment",
+          techniques: ["role prompting", "chain of thought", "structured output"],
+          prompt: "Act as an equity research analyst analyzing the tone and substance of [COMPANY_NAME]'s [QUARTER] [YEAR] earnings call. Here is an excerpt from the transcript: [TRANSCRIPT_EXCERPT].\n\nFirst identify the overall management tone (confident, defensive, evasive, etc.) and cite specific phrases that support your read. Then separate factual disclosures from forward-looking commentary.\n\nFinally, output a structured summary with sections for Tone Assessment, Key Disclosures, Forward Guidance Signals, and Watch Items for Next Quarter."
+        },
+        {
+          title: "Beat/Miss Attribution",
+          techniques: ["chain of thought", "structured output"],
+          prompt: "You are an equity research associate explaining [COMPANY_NAME]'s latest results: reported EPS of [REPORTED_EPS] versus consensus of [CONSENSUS_EPS], and reported revenue of [REPORTED_REVENUE] versus consensus of [CONSENSUS_REVENUE].\n\nStep through the likely drivers of the beat or miss — revenue mix, margins, one-time items, share count — before drawing conclusions.\n\nThen produce a structured attribution summary with sections for Revenue Drivers, Margin/Cost Drivers, One-Time Items, and Read-Through for Future Quarters."
+        }
+      ],
+      "Portfolio Review": [
+        {
+          title: "Portfolio Stress Test",
+          techniques: ["role prompting", "chain of thought", "structured output"],
+          prompt: "Act as a portfolio risk manager stress testing a portfolio with the following weights: [PORTFOLIO_WEIGHTS]. Apply a rate shock of [RATE_SHOCK_BPS] basis points and an equity drawdown of [EQUITY_DROP_PCT]% concentrated in the [SECTOR] sector, plus this additional scenario: [CUSTOM_SCENARIO].\n\nWalk through the transmission mechanism for each shock — how it would flow through to each position — before estimating portfolio-level impact.\n\nThen output a structured stress report with sections for Scenario Description, Position-Level Impact, Aggregate P&L Impact, and Suggested Hedges."
+        },
+        {
+          title: "Factor Exposure Breakdown",
+          techniques: ["role prompting", "chain of thought", "structured output"],
+          prompt: "You are a quantitative portfolio analyst breaking down the factor exposures of a portfolio with the following holdings: [PORTFOLIO_HOLDINGS], benchmarked against [BENCHMARK] over [TIME_PERIOD].\n\nReason through likely exposures to common factors (value, growth, momentum, quality, size, low volatility) based on the holdings described, and explain how each exposure likely contributed to relative performance over the period.\n\nOutput a structured table of estimated factor tilts versus the benchmark, followed by a short narrative on the dominant drivers of active risk."
+        }
+      ],
+      "Macro Research": [
+        {
+          title: "Macro Regime Identification",
+          techniques: ["role prompting", "chain of thought", "structured output"],
+          prompt: "Act as a macro strategist determining the current macro regime for [COUNTRY_REGION] based on the following indicators: [INDICATOR_LIST].\n\nWork through each indicator individually, noting whether it signals expansion, slowdown, contraction, or recovery, then synthesize them into an overall regime call.\n\nOutput a structured note with sections for Indicator-by-Indicator Read, Overall Regime Call, Confidence Level, and Asset Classes That Typically Outperform in This Regime."
+        },
+        {
+          title: "Central Bank Decision Preview",
+          techniques: ["role prompting", "chain of thought", "structured output"],
+          prompt: "You are a rates strategist previewing the upcoming [CENTRAL_BANK] decision on [MEETING_DATE], with the policy rate currently at [CURRENT_RATE]. Recent key data points: [KEY_DATA_POINTS].\n\nReason step by step through how each data point likely influences the committee's reaction function, then assess the probability-weighted range of outcomes.\n\nOutput a structured preview with sections for Data Review, Base Case, Hawkish Risk Scenario, Dovish Risk Scenario, and Market Positioning Implications."
+        }
+      ],
+      "Investment Memo": [
+        {
+          title: "Full Investment Memo Draft",
+          techniques: ["role prompting", "chain of thought", "structured output"],
+          prompt: "Act as an investment analyst at a [FUND_TYPE] drafting an investment memo for [COMPANY_NAME]. Company description: [DESCRIPTION]. Your recommendation is: [RECOMMENDATION].\n\nBuild the memo by reasoning through the business model, competitive position, financial profile, and key risks before arriving at the recommendation, so the conclusion follows from the analysis rather than preceding it.\n\nOutput a structured memo with sections for Business Overview, Investment Thesis, Financial Summary, Key Risks, Valuation Considerations, and Recommendation."
+        },
+        {
+          title: "Thesis Stress Test",
+          techniques: ["role prompting", "chain of thought", "structured output"],
+          prompt: "You are a skeptical portfolio manager pressure-testing the following investment thesis: [INVESTMENT_THESIS], over a [TIME_HORIZON] horizon. Specifically consider this bear case assumption: [BEAR_CASE_ASSUMPTION].\n\nStep through how likely that assumption is to materialize, what would have to be true for the thesis to survive it, and what early warning indicators would signal the thesis is breaking.\n\nOutput a structured response with sections for Bear Case Plausibility, Thesis Resilience, Early Warning Indicators, and Suggested Position Sizing Implications."
+        }
+      ]
+    }
+  },
+  trader: {
+    domains: ["Trade Setup", "Options Strategy", "Technical Analysis", "Risk Management", "Market Sentiment", "Crypto & Alts"],
+    templates: {}
+  }
+};
+
+let state = {
+  audience: "professional",
+  domain: "Valuation",
+  selected: null,
+  varValues: {}
+};
+
+function renderTabs(){
+  const tabs = document.getElementById("domainTabs");
+  tabs.innerHTML = "";
+  DATA[state.audience].domains.forEach(d => {
+    const btn = document.createElement("button");
+    btn.className = "domain-tab" + (d === state.domain ? " active" : "");
+    btn.textContent = d;
+    btn.addEventListener("click", () => {
+      state.domain = d;
+      state.selected = null;
+      renderTabs();
+      renderCards();
+      renderFillPanel();
+      renderQualityPanel();
+    });
+    tabs.appendChild(btn);
+  });
+}
+
+function highlightVars(text){
+  return text.replace(/\[([A-Z0-9_]+)\]/g, (m, name) => {
+    const cls = name.length % 2 === 0 ? "purple" : "blue";
+    return '<span class="var-chip ' + cls + '">[' + name + ']</span>';
+  }).replace(/\n/g, "<br>");
+}
+
+function renderCards(){
+  const col = document.getElementById("cardsCol");
+  col.innerHTML = "";
+  const templates = (DATA[state.audience].templates[state.domain] || []);
+  templates.forEach((tpl, idx) => {
+    const card = document.createElement("div");
+    card.className = "card" + (state.selected === idx ? " selected" : "");
+    card.innerHTML = `
+      <div class="card-head">
+        <h3>${tpl.title}</h3>
+        <button class="copy-btn" data-copy="${idx}">Copy prompt</button>
+      </div>
+      <div class="prompt-text">${highlightVars(tpl.prompt)}</div>
+      <div class="tech-tags">
+        ${tpl.techniques.map(t => '<span class="tech-tag">' + t + '</span>').join("")}
+      </div>
+    `;
+    card.addEventListener("click", (e) => {
+      if (e.target.closest(".copy-btn")) return;
+      state.selected = idx;
+      state.varValues = {};
+      renderCards();
+      renderFillPanel();
+      renderQualityPanel();
+    });
+    const copyBtn = card.querySelector(".copy-btn");
+    copyBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      navigator.clipboard.writeText(tpl.prompt).then(() => {
+        copyBtn.textContent = "Copied";
+        copyBtn.classList.add("copied");
+        setTimeout(() => {
+          copyBtn.textContent = "Copy prompt";
+          copyBtn.classList.remove("copied");
+        }, 1500);
+      });
+    });
+    col.appendChild(card);
+  });
+}
+
+function getVariables(text){
+  const matches = text.match(/\[([A-Z0-9_]+)\]/g) || [];
+  const seen = [];
+  matches.forEach(m => {
+    const name = m.slice(1, -1);
+    if (!seen.includes(name)) seen.push(name);
+  });
+  return seen;
+}
+
+function renderFillPanel(){
+  const panel = document.getElementById("fillPanel");
+  if (state.selected === null){
+    panel.innerHTML = `
+      <h2>Fill in variables</h2>
+      <p class="side-sub">Select a template to customize it</p>
+      <div class="placeholder-note">No template selected yet</div>
+    `;
+    return;
+  }
+  const tpl = DATA[state.audience].templates[state.domain][state.selected];
+  const vars = getVariables(tpl.prompt);
+  let html = `<h2>Fill in variables</h2><p class="side-sub">${tpl.title}</p>`;
+  vars.forEach((name, i) => {
+    const cls = name.length % 2 === 0 ? "purple" : "blue";
+    const val = state.varValues[name] || "";
+    html += `
+      <div class="field-group">
+        <label class="${cls}">[${name}]</label>
+        <input type="text" data-var="${name}" value="${val.replace(/"/g, '&quot;')}" placeholder="Enter ${name.toLowerCase().replace(/_/g," ")}">
+      </div>
+    `;
+  });
+  html += `<div class="preview-box" id="previewBox"></div>`;
+  html += `<button class="full-copy-btn" id="fullCopyBtn">Copy filled prompt</button>`;
+  panel.innerHTML = html;
+
+  panel.querySelectorAll("input[data-var]").forEach(input => {
+    input.addEventListener("input", (e) => {
+      state.varValues[e.target.dataset.var] = e.target.value;
+      updatePreview();
+    });
+  });
+
+  document.getElementById("fullCopyBtn").addEventListener("click", (e) => {
+    const filled = buildFilledPrompt(tpl.prompt);
+    navigator.clipboard.writeText(filled).then(() => {
+      e.target.textContent = "Copied";
+      e.target.classList.add("copied");
+      setTimeout(() => {
+        e.target.textContent = "Copy filled prompt";
+        e.target.classList.remove("copied");
+      }, 1500);
+    });
+  });
+
+  updatePreview();
+}
+
+function buildFilledPrompt(promptText){
+  return promptText.replace(/\[([A-Z0-9_]+)\]/g, (m, name) => {
+    const val = state.varValues[name];
+    return (val && val.trim().length) ? val : m;
+  });
+}
+
+function updatePreview(){
+  const tpl = DATA[state.audience].templates[state.domain][state.selected];
+  const box = document.getElementById("previewBox");
+  if (!box) return;
+  let preview = tpl.prompt.replace(/\[([A-Z0-9_]+)\]/g, (m, name) => {
+    const val = state.varValues[name];
+    if (val && val.trim().length){
+      return '<span class="fill-mark">' + val.replace(/&/g,"&amp;").replace(/</g,"&lt;") + '</span>';
+    }
+    const cls = name.length % 2 === 0 ? "purple" : "blue";
+    return '<span class="var-chip ' + cls + '">[' + name + ']</span>';
+  }).replace(/\n/g, "<br>");
+  box.innerHTML = preview;
+}
+
+function renderQualityPanel(){
+  const panel = document.getElementById("qualityPanel");
+  if (state.selected === null){
+    panel.innerHTML = `
+      <h2>Prompt quality</h2>
+      <p class="side-sub">Why this prompt is structured this way</p>
+      <div class="placeholder-note">Select a template to see its technique breakdown</div>
+    `;
+    return;
+  }
+  const tpl = DATA[state.audience].templates[state.domain][state.selected];
+  let html = `<h2>Prompt quality</h2><p class="side-sub">${tpl.title}</p>`;
+  tpl.techniques.forEach(t => {
+    html += `
+      <div class="quality-item">
+        <div class="qname">${t}</div>
+        <div class="qdesc">${TECHNIQUE_INFO[t] || ""}</div>
+      </div>
+    `;
+  });
+  panel.innerHTML = html;
+}
+
+document.querySelectorAll(".audience-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".audience-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.audience = btn.dataset.audience;
+    state.domain = DATA[state.audience].domains[0];
+    state.selected = null;
+    renderTabs();
+    renderCards();
+    renderFillPanel();
+    renderQualityPanel();
+  });
+});
+
+renderTabs();
+renderCards();
+renderFillPanel();
+renderQualityPanel();
+</script>
+</body>
+</html>
