@@ -566,9 +566,9 @@ const TECHNIQUE_INFO = {
 };
 
 const STOOQ_QUOTES = [
-  { label: "S&P 500 (SPY)", symbol: "spy.us" },
-  { label: "Nasdaq 100 (QQQ)", symbol: "qqq.us" },
-  { label: "Russell 2000 (IWM)", symbol: "iwm.us" }
+  { label: "S&P 500 (SPY)", symbol: "SPY" },
+  { label: "Nasdaq 100 (QQQ)", symbol: "QQQ" },
+  { label: "Russell 2000 (IWM)", symbol: "IWM" }
 ];
 
 const CRYPTO_QUOTES = [
@@ -582,19 +582,32 @@ const CRYPTO_MAP = {
   LINK: "chainlink", MATIC: "matic-network", LTC: "litecoin", DOT: "polkadot"
 };
 
-async function fetchStooqQuotes(symbols){
-  const url = "https://stooq.com/q/l/?s=" + symbols.join(",") + "&f=sd2t2c&h&e=csv";
+async function fetchYahooQuote(symbol){
+  const url = "https://query1.finance.yahoo.com/v8/finance/chart/" + encodeURIComponent(symbol) + "?interval=1d&range=1d";
   const res = await fetch(url);
-  if (!res.ok) throw new Error("stooq error");
-  const text = await res.text();
-  const lines = text.trim().split("\n").slice(1);
+  if (!res.ok) throw new Error("yahoo error");
+  const json = await res.json();
+  const result = json && json.chart && json.chart.result && json.chart.result[0];
+  if (!result || !result.meta) throw new Error("yahoo bad response");
+  const meta = result.meta;
+  const price = meta.regularMarketPrice;
+  const prevClose = meta.chartPreviousClose || meta.previousClose;
+  let change = null;
+  if (typeof price === "number" && typeof prevClose === "number" && prevClose !== 0){
+    change = ((price - prevClose) / prevClose) * 100;
+  }
+  return { price: price, change: change };
+}
+
+async function fetchYahooQuotes(symbols){
   const out = {};
-  lines.forEach(line => {
-    const parts = line.split(",");
-    const symbol = (parts[0] || "").toLowerCase();
-    const close = parseFloat(parts[3]);
-    out[symbol] = close;
-  });
+  await Promise.all(symbols.map(async (symbol) => {
+    try {
+      out[symbol.toLowerCase()] = await fetchYahooQuote(symbol);
+    } catch (e) {
+      out[symbol.toLowerCase()] = null;
+    }
+  }));
   return out;
 }
 
@@ -629,11 +642,15 @@ async function refreshMarketStrip(){
   document.getElementById("marketRefreshBtn").addEventListener("click", refreshMarketStrip);
 
   try {
-    const stooqData = await fetchStooqQuotes(STOOQ_QUOTES.map(q => q.symbol));
+    const yahooData = await fetchYahooQuotes(STOOQ_QUOTES.map(q => q.symbol));
     STOOQ_QUOTES.forEach(q => {
       const el = strip.querySelector('[data-symbol="' + q.symbol + '"] .m-price');
-      const price = stooqData[q.symbol];
-      if (el) el.textContent = (price && !isNaN(price)) ? "$" + price.toFixed(2) : "n/a";
+      const quote = yahooData[q.symbol.toLowerCase()];
+      if (el && quote && typeof quote.price === "number"){
+        el.innerHTML = "$" + quote.price.toFixed(2) + " " + formatChange(quote.change);
+      } else if (el){
+        el.textContent = "n/a";
+      }
     });
   } catch (e) {
     STOOQ_QUOTES.forEach(q => {
@@ -673,10 +690,9 @@ async function fetchTickerQuote(ticker){
     if (!d) return null;
     return { price: d.usd, change: d.usd_24h_change };
   }
-  const data = await fetchStooqQuotes([upper.toLowerCase() + ".us"]);
-  const price = data[upper.toLowerCase() + ".us"];
-  if (price === undefined || isNaN(price)) return null;
-  return { price: price, change: null };
+  const quote = await fetchYahooQuote(upper);
+  if (!quote || typeof quote.price !== "number") return null;
+  return quote;
 }
 
 const DATA = {
