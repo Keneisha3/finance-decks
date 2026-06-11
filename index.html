@@ -572,7 +572,110 @@ const DATA = {
   },
   trader: {
     domains: ["Trade Setup", "Options Strategy", "Technical Analysis", "Risk Management", "Market Sentiment", "Crypto & Alts"],
-    templates: {}
+    templates: {
+      "Trade Setup": [
+        {
+          title: "Long/Short Thesis Builder",
+          techniques: ["role prompting", "chain of thought", "structured output"],
+          prompt: "Act as an experienced discretionary trader building a thesis for [TICKER] on the [TIMEFRAME] timeframe, with a planned entry near [ENTRY_PRICE], a stop loss at [STOP_LOSS], and a target of [TARGET]. The catalyst driving this trade is: [CATALYST].\n\nWalk through the logic connecting the catalyst to the expected price move, calculate the risk/reward ratio implied by these levels, and identify what would invalidate the setup.\n\nOutput a structured thesis with sections for Catalyst Analysis, Risk/Reward Calculation, Invalidation Conditions, and Conviction Level."
+        },
+        {
+          title: "Pre-Trade Checklist",
+          techniques: ["role prompting", "chain of thought", "structured output"],
+          prompt: "You are a disciplined trading coach running a pre-trade checklist for a [DIRECTION] position in [TICKER], sized at [POSITION_SIZE] against an account size of [ACCOUNT_SIZE], using a [STRATEGY_TYPE] strategy.\n\nGo through each element of the trade — thesis clarity, position sizing relative to account, strategy fit, and risk controls — one at a time, flagging anything that looks off before giving a go/no-go.\n\nOutput a structured checklist with sections for Thesis Check, Sizing Check, Strategy Fit, Risk Controls, and Final Go/No-Go."
+        },
+        {
+          title: "Post-Trade Debrief",
+          techniques: ["role prompting", "chain of thought", "structured output"],
+          prompt: "Act as a trading psychology coach helping debrief a closed trade in [TICKER], entered at [ENTRY] and exited at [EXIT], for a P&L of [PNL]. The trader noted what went wrong: [WHAT_WENT_WRONG], and what went right: [WHAT_WENT_RIGHT].\n\nWork through the trade chronologically, separating process errors from outcome variance, and identify which lessons are statistically meaningful versus noise.\n\nOutput a structured debrief with sections for Process Review, Outcome vs. Process, Key Lessons, and One Concrete Change for Next Time."
+        }
+      ],
+      "Options Strategy": [
+        {
+          title: "Options Play Evaluator",
+          techniques: ["role prompting", "chain of thought", "structured output"],
+          prompt: "Act as an options strategist evaluating a [STRATEGY] on [TICKER] expiring [EXPIRY] at the [STRIKE] strike, with current IV rank at [IV_RANK] and an expected move of [EXPECTED_MOVE].\n\nReason through whether the strategy is appropriately matched to the current IV environment, the breakeven points, and the max profit/loss profile.\n\nOutput a structured evaluation with sections for IV Environment Fit, Breakeven Analysis, Max Profit/Loss, and Suggested Adjustments."
+        },
+        {
+          title: "Greeks Risk Breakdown",
+          techniques: ["role prompting", "chain of thought", "structured output"],
+          prompt: "You are an options risk manager reviewing a position in [TICKER] described as: [POSITION_DETAILS], with delta of [DELTA], gamma of [GAMMA], theta of [THETA], and vega of [VEGA], under current market conditions: [MARKET_CONDITIONS].\n\nGo through each greek individually and explain what it means for this specific position under the stated conditions, then identify which greek poses the largest risk right now.\n\nOutput a structured breakdown with sections for Delta Exposure, Gamma Risk, Theta Decay, Vega Sensitivity, and Primary Risk to Manage."
+        },
+        {
+          title: "Earnings Options Setup",
+          techniques: ["role prompting", "chain of thought", "structured output"],
+          prompt: "Act as an options trader designing a trade around [TICKER]'s earnings on [EARNINGS_DATE]. Current IV is [CURRENT_IV] and the historical average post-earnings move is [HISTORICAL_MOVE]. The trader's preference is: [STRATEGY_PREFERENCE].\n\nReason through whether current IV appears rich or cheap relative to the historical move, what that implies for buying versus selling premium, and how the preferred strategy aligns with that read.\n\nOutput a structured setup with sections for IV vs. Historical Move, Strategy Selection, Position Structure, and Risk if Move Exceeds Expectations."
+        }
+      ],
+      "Technical Analysis": [
+        {
+          title: "Chart Pattern Interpretation",
+          techniques: ["chain of thought", "structured output"],
+          prompt: "Act as a technical analyst interpreting a [PATTERN] forming on [TICKER] on the [TIMEFRAME] chart, with key levels at [KEY_LEVELS] and the following volume context: [VOLUME_NOTE].\n\nWalk through the pattern's typical implications, whether volume is confirming or diverging from the pattern, and what would confirm or invalidate it.\n\nOutput a structured read with sections for Pattern Description, Volume Confirmation, Confirmation Trigger, and Invalidation Level."
+        },
+        {
+          title: "Multi-Timeframe Confluence Check",
+          techniques: ["chain of thought", "structured output"],
+          prompt: "You are a technical analyst checking confluence across timeframes for [TICKER]. The weekly bias is [WEEKLY_BIAS], the daily setup is [DAILY_SETUP], and the intraday trigger being watched is [INTRADAY_TRIGGER].\n\nStep through each timeframe from highest to lowest, noting whether each one supports or conflicts with the others, before forming an overall view.\n\nOutput a structured summary with sections for Weekly Context, Daily Setup Quality, Intraday Trigger Conditions, and Overall Confluence Verdict."
+        },
+        {
+          title: "Support/Resistance Level Analysis",
+          techniques: ["chain of thought", "structured output"],
+          prompt: "Act as a technical analyst mapping support and resistance for [TICKER], currently trading at [CURRENT_PRICE]. Recent price history: [PRICE_HISTORY]. Key zones already identified: [KEY_ZONES].\n\nReason through which of these zones are likely to matter most given how price has reacted to them historically, and whether any new levels should be added.\n\nOutput a structured map with sections for Confirmed Support Levels, Confirmed Resistance Levels, Levels to Watch, and Current Price Context."
+        }
+      ],
+      "Risk Management": [
+        {
+          title: "Position Sizing Calculator",
+          techniques: ["chain of thought", "structured output"],
+          prompt: "Act as a risk management assistant calculating position size for a trade in [TICKER]. Account size is [ACCOUNT_SIZE], the trader is willing to risk [RISK_PCT] of the account on this trade, the entry is [ENTRY], and the stop loss is [STOP_LOSS].\n\nWalk through the calculation step by step: dollar risk amount, per-share risk, and resulting position size, then sanity check the result against typical liquidity and concentration considerations.\n\nOutput a structured answer with sections for Calculation Steps, Recommended Position Size, and Sanity Checks."
+        },
+        {
+          title: "Drawdown Recovery Plan",
+          techniques: ["role prompting", "chain of thought", "structured output"],
+          prompt: "You are a trading psychology and risk coach helping a trader recover from a [CURRENT_DRAWDOWN_PCT]% drawdown from a peak equity of [PEAK_EQUITY], using an original strategy described as: [ORIGINAL_STRATEGY], with a target recovery timeline of [TIMELINE].\n\nReason through whether the drawdown reflects a strategy problem, an execution problem, or normal variance, before recommending changes.\n\nOutput a structured plan with sections for Drawdown Diagnosis, Strategy Adjustments, Risk Reduction Steps, and Realistic Recovery Timeline."
+        },
+        {
+          title: "Portfolio Heat Check",
+          techniques: ["role prompting", "chain of thought", "structured output"],
+          prompt: "Act as a risk manager assessing total portfolio heat given the following open positions: [OPEN_POSITIONS], with correlations described as: [CORRELATIONS], total risk exposure of [TOTAL_RISK_EXPOSURE], under current market conditions: [MARKET_CONDITIONS].\n\nGo through each position's contribution to overall risk, accounting for correlation effects rather than treating positions as independent, before assessing whether total heat is appropriate.\n\nOutput a structured assessment with sections for Position-by-Position Risk, Correlation Adjustments, Aggregate Heat Assessment, and Recommended Adjustments."
+        }
+      ],
+      "Market Sentiment": [
+        {
+          title: "News Catalyst Impact Assessment",
+          techniques: ["role prompting", "chain of thought", "structured output"],
+          prompt: "Act as a market strategist assessing the likely impact of the following news on [TICKER]: [NEWS_EVENT], within the [SECTOR] sector, given this market context: [MARKET_CONTEXT], over a [TIMEFRAME] horizon.\n\nReason through the first-order impact, any second-order effects on related names or the broader sector, and how much of the move might already be priced in.\n\nOutput a structured assessment with sections for First-Order Impact, Second-Order Effects, Pricing-In Assessment, and Trade Implications."
+        },
+        {
+          title: "Fear & Greed Regime Analysis",
+          techniques: ["chain of thought", "structured output"],
+          prompt: "You are a market sentiment analyst assessing the current regime given a VIX level of [VIX_LEVEL], market breadth described as [MARKET_BREADTH], a put/call ratio of [PUT_CALL_RATIO], and recent price action: [RECENT_PRICE_ACTION].\n\nStep through each indicator individually, note whether it signals fear, greed, or neutrality, then synthesize an overall sentiment regime.\n\nOutput a structured read with sections for Indicator-by-Indicator Signals, Overall Regime, Contrarian Considerations, and Positioning Implications."
+        },
+        {
+          title: "Sector Rotation Signal",
+          techniques: ["role prompting", "chain of thought", "structured output"],
+          prompt: "Act as a macro and sector strategist analyzing rotation signals given the following macro backdrop: [MACRO_BACKDROP], with [LEADING_SECTORS] currently leading and [LAGGING_SECTORS] lagging, over a [TIME_HORIZON] horizon.\n\nReason through whether the current leadership pattern is consistent with the macro backdrop, or whether it signals an early rotation.\n\nOutput a structured note with sections for Macro Consistency Check, Rotation Signal Strength, Sectors to Watch, and Suggested Positioning Tilts."
+        }
+      ],
+      "Crypto & Alts": [
+        {
+          title: "On-Chain Signal Interpretation",
+          techniques: ["role prompting", "chain of thought", "structured output"],
+          prompt: "Act as an on-chain analyst interpreting the following signal for [ASSET]: [METRIC_NAME] currently at [METRIC_VALUE], with historical context: [HISTORICAL_CONTEXT].\n\nReason through what this metric typically captures, how the current value compares to its historical range, and what it has tended to precede in the past.\n\nOutput a structured read with sections for Metric Explanation, Historical Comparison, Typical Forward Implications, and Caveats."
+        },
+        {
+          title: "Token Fundamental Teardown",
+          techniques: ["role prompting", "chain of thought", "structured output"],
+          prompt: "Act as a crypto research analyst conducting a fundamental teardown of [TOKEN_NAME]. Use case: [USE_CASE]. Tokenomics: [TOKENOMICS]. Team background: [TEAM]. Competitive landscape: [COMPETITIVE_LANDSCAPE].\n\nWork through each dimension individually before forming an overall view, paying particular attention to whether the tokenomics align incentives sustainably.\n\nOutput a structured teardown with sections for Use Case Assessment, Tokenomics Analysis, Team Assessment, Competitive Position, and Overall Risk/Reward."
+        },
+        {
+          title: "Crypto Macro Correlation Check",
+          techniques: ["chain of thought", "structured output"],
+          prompt: "You are a crypto macro strategist assessing how [ASSET] is likely to behave given BTC dominance at [BTC_DOMINANCE], a DXY trend of [DXY_TREND], and a risk-on/risk-off signal of [RISK_ON_OFF_SIGNAL], over a [TIMEFRAME] horizon.\n\nReason through how each macro input has historically correlated with this type of asset, and whether those correlations appear stable currently.\n\nOutput a structured assessment with sections for BTC Dominance Read, DXY Impact, Risk Sentiment Read, and Net Directional Bias."
+        }
+      ]
+    }
   }
 };
 
