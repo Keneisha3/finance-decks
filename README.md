@@ -10,10 +10,16 @@ A little tool I built for myself because I kept rewriting the same prompts over 
 - Fill in the `[VARIABLE]` fields and watch the prompt update live
 - Hit "Copy filled prompt" and paste it straight into your AI tool of choice
 - There's also a little sidebar that explains what prompting techniques each template uses and why they help
+- There's a market strip up top with live SPY/QQQ/IWM and BTC/ETH prices that refreshes every minute (hit refresh to update on demand)
+- If a template has a `[TICKER]` field, filling it in pulls a live quote underneath the field
 
 ## Running it
 
 There's nothing to install. Just open `index.html` in a browser.
+
+## Deploying
+
+It's a static file so it works fine on Vercel. Easiest way: drag the project folder into a new Vercel project (or run `vercel` from the folder with the Vercel CLI), no build command or output directory needed since `index.html` sits at the root.
 
 ## Why I made this
 
