@@ -128,6 +128,82 @@ header.top{
   color:#fff;
 }
 
+.market-strip{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:center;
+  padding:14px 0;
+  border-bottom:1px solid var(--border);
+}
+
+.market-item{
+  display:flex;
+  align-items:baseline;
+  gap:6px;
+  font-size:12.5px;
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:6px 10px;
+  background:var(--card-bg);
+}
+
+.market-item .m-label{
+  font-weight:600;
+  color:var(--muted);
+}
+
+.market-item .m-price{
+  font-family:var(--mono);
+  font-weight:700;
+}
+
+.market-item .m-change.up{color:#16a34a;}
+.market-item .m-change.down{color:#dc2626;}
+.market-item .m-change.flat{color:var(--muted);}
+
+.market-refresh{
+  margin-left:auto;
+  font-family:inherit;
+  font-size:12px;
+  font-weight:600;
+  padding:6px 12px;
+  border-radius:6px;
+  border:1px solid var(--border);
+  background:var(--bg);
+  color:var(--text);
+  cursor:pointer;
+}
+
+.market-refresh:hover{
+  border-color:var(--accent);
+  color:var(--accent);
+}
+
+.market-updated{
+  font-size:11px;
+  color:var(--muted);
+}
+
+.ticker-quote{
+  font-family:var(--mono);
+  font-size:12px;
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:8px 10px;
+  margin:-4px 0 12px;
+  background:var(--card-bg);
+  color:var(--muted);
+}
+
+.ticker-quote .tq-price{
+  color:var(--text);
+  font-weight:700;
+}
+
+.ticker-quote .tq-change.up{color:#16a34a;}
+.ticker-quote .tq-change.down{color:#dc2626;}
+
 .domain-tabs{
   display:flex;
   gap:6px;
@@ -457,6 +533,8 @@ footer.bottom a{font-weight:600;}
     </div>
   </header>
 
+  <div class="market-strip" id="marketStrip"></div>
+
   <nav class="domain-tabs" id="domainTabs"></nav>
 
   <main class="layout">
@@ -486,6 +564,120 @@ const TECHNIQUE_INFO = {
   "role prompting": "Anchors the model to the expertise, vocabulary, and risk posture of the right persona for this task.",
   "structured output": "Forces a consistent, scannable section-by-section format so results can be compared across runs."
 };
+
+const STOOQ_QUOTES = [
+  { label: "S&P 500 (SPY)", symbol: "spy.us" },
+  { label: "Nasdaq 100 (QQQ)", symbol: "qqq.us" },
+  { label: "Russell 2000 (IWM)", symbol: "iwm.us" }
+];
+
+const CRYPTO_QUOTES = [
+  { label: "Bitcoin", id: "bitcoin" },
+  { label: "Ethereum", id: "ethereum" }
+];
+
+const CRYPTO_MAP = {
+  BTC: "bitcoin", ETH: "ethereum", SOL: "solana", DOGE: "dogecoin",
+  ADA: "cardano", XRP: "ripple", BNB: "binancecoin", AVAX: "avalanche-2",
+  LINK: "chainlink", MATIC: "matic-network", LTC: "litecoin", DOT: "polkadot"
+};
+
+async function fetchStooqQuotes(symbols){
+  const url = "https://stooq.com/q/l/?s=" + symbols.join(",") + "&f=sd2t2c&h&e=csv";
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("stooq error");
+  const text = await res.text();
+  const lines = text.trim().split("\n").slice(1);
+  const out = {};
+  lines.forEach(line => {
+    const parts = line.split(",");
+    const symbol = (parts[0] || "").toLowerCase();
+    const close = parseFloat(parts[3]);
+    out[symbol] = close;
+  });
+  return out;
+}
+
+async function fetchCryptoQuotes(ids){
+  const url = "https://api.coingecko.com/api/v3/simple/price?ids=" + ids.join(",") + "&vs_currencies=usd&include_24hr_change=true";
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("coingecko error");
+  return res.json();
+}
+
+function formatChange(pct){
+  if (pct === null || pct === undefined || isNaN(pct)) return "";
+  const sign = pct > 0 ? "+" : "";
+  const cls = pct > 0.01 ? "up" : (pct < -0.01 ? "down" : "flat");
+  return '<span class="m-change ' + cls + '">' + sign + pct.toFixed(2) + '%</span>';
+}
+
+async function refreshMarketStrip(){
+  const strip = document.getElementById("marketStrip");
+  strip.innerHTML = STOOQ_QUOTES.map(q => `
+    <div class="market-item" data-symbol="${q.symbol}">
+      <span class="m-label">${q.label}</span>
+      <span class="m-price">…</span>
+    </div>
+  `).join("") + CRYPTO_QUOTES.map(q => `
+    <div class="market-item" data-id="${q.id}">
+      <span class="m-label">${q.label}</span>
+      <span class="m-price">…</span>
+    </div>
+  `).join("") + `<button class="market-refresh" id="marketRefreshBtn">Refresh</button><span class="market-updated" id="marketUpdated"></span>`;
+
+  document.getElementById("marketRefreshBtn").addEventListener("click", refreshMarketStrip);
+
+  try {
+    const stooqData = await fetchStooqQuotes(STOOQ_QUOTES.map(q => q.symbol));
+    STOOQ_QUOTES.forEach(q => {
+      const el = strip.querySelector('[data-symbol="' + q.symbol + '"] .m-price');
+      const price = stooqData[q.symbol];
+      if (el) el.textContent = (price && !isNaN(price)) ? "$" + price.toFixed(2) : "n/a";
+    });
+  } catch (e) {
+    STOOQ_QUOTES.forEach(q => {
+      const el = strip.querySelector('[data-symbol="' + q.symbol + '"] .m-price');
+      if (el) el.textContent = "unavailable";
+    });
+  }
+
+  try {
+    const cryptoData = await fetchCryptoQuotes(CRYPTO_QUOTES.map(q => q.id));
+    CRYPTO_QUOTES.forEach(q => {
+      const el = strip.querySelector('[data-id="' + q.id + '"] .m-price');
+      const d = cryptoData[q.id];
+      if (el && d){
+        el.innerHTML = "$" + d.usd.toLocaleString(undefined, {maximumFractionDigits: 2}) + " " + formatChange(d.usd_24h_change);
+      } else if (el){
+        el.textContent = "n/a";
+      }
+    });
+  } catch (e) {
+    CRYPTO_QUOTES.forEach(q => {
+      const el = strip.querySelector('[data-id="' + q.id + '"] .m-price');
+      if (el) el.textContent = "unavailable";
+    });
+  }
+
+  const updated = document.getElementById("marketUpdated");
+  if (updated) updated.textContent = "updated " + new Date().toLocaleTimeString();
+}
+
+async function fetchTickerQuote(ticker){
+  const upper = ticker.trim().toUpperCase();
+  if (!upper) return null;
+  if (CRYPTO_MAP[upper]){
+    const data = await fetchCryptoQuotes([CRYPTO_MAP[upper]]);
+    const d = data[CRYPTO_MAP[upper]];
+    if (!d) return null;
+    return { price: d.usd, change: d.usd_24h_change };
+  }
+  const data = await fetchStooqQuotes([upper.toLowerCase() + ".us"]);
+  const price = data[upper.toLowerCase() + ".us"];
+  if (price === undefined || isNaN(price)) return null;
+  return { price: price, change: null };
+}
 
 const DATA = {
   professional: {
@@ -785,6 +977,9 @@ function renderFillPanel(){
         <input type="text" data-var="${name}" value="${val.replace(/"/g, '&quot;')}" placeholder="Enter ${name.toLowerCase().replace(/_/g," ")}">
       </div>
     `;
+    if (name === "TICKER"){
+      html += `<div class="ticker-quote" id="tickerQuote">Enter a ticker to pull a live quote</div>`;
+    }
   });
   html += `<div class="preview-box" id="previewBox"></div>`;
   html += `<button class="full-copy-btn" id="fullCopyBtn">Copy filled prompt</button>`;
@@ -794,8 +989,15 @@ function renderFillPanel(){
     input.addEventListener("input", (e) => {
       state.varValues[e.target.dataset.var] = e.target.value;
       updatePreview();
+      if (e.target.dataset.var === "TICKER"){
+        scheduleTickerQuote(e.target.value);
+      }
     });
   });
+
+  if (vars.includes("TICKER") && state.varValues["TICKER"]){
+    scheduleTickerQuote(state.varValues["TICKER"]);
+  }
 
   document.getElementById("fullCopyBtn").addEventListener("click", (e) => {
     const filled = buildFilledPrompt(tpl.prompt);
@@ -810,6 +1012,39 @@ function renderFillPanel(){
   });
 
   updatePreview();
+}
+
+let tickerQuoteTimer = null;
+function scheduleTickerQuote(ticker){
+  const box = document.getElementById("tickerQuote");
+  if (!box) return;
+  if (tickerQuoteTimer) clearTimeout(tickerQuoteTimer);
+  if (!ticker || !ticker.trim()){
+    box.textContent = "Enter a ticker to pull a live quote";
+    return;
+  }
+  box.textContent = "Loading quote for " + ticker.trim().toUpperCase() + "…";
+  tickerQuoteTimer = setTimeout(async () => {
+    try {
+      const quote = await fetchTickerQuote(ticker);
+      const liveBox = document.getElementById("tickerQuote");
+      if (!liveBox) return;
+      if (!quote){
+        liveBox.textContent = "No live quote found for " + ticker.trim().toUpperCase();
+        return;
+      }
+      let html = ticker.trim().toUpperCase() + ': <span class="tq-price">$' + quote.price.toLocaleString(undefined, {maximumFractionDigits: 2}) + '</span>';
+      if (quote.change !== null && quote.change !== undefined && !isNaN(quote.change)){
+        const cls = quote.change >= 0 ? "up" : "down";
+        const sign = quote.change > 0 ? "+" : "";
+        html += ' <span class="tq-change ' + cls + '">' + sign + quote.change.toFixed(2) + '%</span>';
+      }
+      liveBox.innerHTML = html;
+    } catch (e) {
+      const liveBox = document.getElementById("tickerQuote");
+      if (liveBox) liveBox.textContent = "Live quote unavailable right now";
+    }
+  }, 600);
 }
 
 function buildFilledPrompt(promptText){
@@ -875,6 +1110,8 @@ renderTabs();
 renderCards();
 renderFillPanel();
 renderQualityPanel();
+refreshMarketStrip();
+setInterval(refreshMarketStrip, 60000);
 </script>
 </body>
 </html>
